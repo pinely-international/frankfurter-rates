@@ -1,6 +1,8 @@
 import time
 from functools import wraps
 
+from app.logger import logger
+
 
 class CallRateLimit:
     """
@@ -30,7 +32,7 @@ class CallRateLimit:
 
             if self.num_calls >= self.call_count:
                 if period_remaining > 0:
-                    print(f"available {self.call_count = } excited. Waiting for {period_remaining = } seconds")
+                    logger.info(f"available {self.call_count = } excited. Waiting for {period_remaining = } seconds")
                     time.sleep(period_remaining)
 
                 self.num_calls = 0

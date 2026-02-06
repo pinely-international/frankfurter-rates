@@ -13,6 +13,7 @@ from requests.exceptions import RequestException
 from app.constants import BaseConstants as constants
 from app.utils import CallRateLimit
 from configs.settings import settings
+from app.logger import logger
 
 
 class FrankFurterInterface:
@@ -39,7 +40,7 @@ class FrankFurterInterface:
 
             return data
         except (RequestException, ValueError) as e:
-            print(e)
+            logger.info(f"Failed to retrieve data from the FrankFurter. {e = }")
 
         return None
 
