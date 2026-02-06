@@ -111,7 +111,7 @@ class RateService:
         try:
             return (current_value - prev_value) / prev_value * 100
         except (ZeroDivisionError, TypeError) as e:
-            print(e)
+            logger.warning(f"Failed to get pct_change. {current_value = }, {prev_value = }, {e = }")
             return None
 
     def collect_daily_rates(self, sorted_rates: list) -> list[dict]:
