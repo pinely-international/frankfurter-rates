@@ -1,7 +1,7 @@
 
 class BaseConstants:
     """
-
+    Collect base constants.
     """
 
     BASE_CURRENCIES = {"from": "EUR", "to": "USD"}
