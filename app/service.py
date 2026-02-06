@@ -10,10 +10,11 @@ from fastapi import HTTPException
 from requests.exceptions import RequestException
 
 from app.constants import BaseConstants as constants
-from app.logger import logger
 from app.utils import CallRateLimit
 from configs.settings import settings
 from app.logger import logger
+from rich.console import Console
+from rich.table import Table
 
 
 class FrankFurterInterface:
@@ -150,3 +151,47 @@ class RateService:
         }
 
         return collected_info
+
+
+class DataPresentation:
+    """
+    Collect the data presentation logic.
+    """
+
+    @staticmethod
+    def print_sumary(data: dict, console: Console) -> None:
+        """
+        Prints the main total values.
+        """
+        console.print("[bold underline]Total Summary[/bold underline]")
+        console.print(f"Start date      : {data.get('start_date')}")
+        console.print(f"End date        : {data.get('end_date')}")
+        console.print(f"Mean rate       : {data.get('mean_rate'):.4f}")
+        console.print(f"Total % change  : {data.get('total_pct_change'):.2f}%")
+        console.print("\n")
+
+    @staticmethod
+    def print_daily_info(data: dict, console: Console) -> None:
+        """
+        Print daily values.
+        """
+        if "days" in data:
+            table = Table(title="Daily Rates (EUR -> USD)")
+            table.add_column("Date", justify="center")
+            table.add_column("Rate", justify="right")
+            table.add_column("% Change", justify="right")
+
+            for row in data["days"]:
+                pct = f"{row['pct_change']:.2f}%" if row["pct_change"] is not None else "N/A"
+                table.add_row(row["date"], f"{row['rate']:.4f}", pct)
+
+            console.print(table)
+
+    def print_rates(self, data: dict) -> None:
+        """
+        Presents overall data in the terminal.
+        """
+        console = Console()
+
+        self.print_sumary(data, console)
+        self.print_daily_info(data, console)

@@ -37,7 +37,7 @@ Run the app. If the port 8000 is already in use, it's possible to use any other 
 uvicorn app.main:app --reload --port 8000
 ```
 
-# usage
+# Usage
 
 2 endpoints are available `health` and `summary`
 
@@ -55,7 +55,7 @@ Get data with daily rates info
 curl --location 'http://127.0.0.1:8000/summary?start_date=2025-01-01&end_date=2025-01-03&breakdown=day'
 ```
 
-Get only total data, without daily rates info
+Get only total data, without daily rates info, data table will be visible in app running terminal
 ```bash
 curl --location 'http://127.0.0.1:8005/summary?start_date=2025-01-01&end_date=2025-01-03'
 ```

@@ -4,7 +4,7 @@ from typing import Literal
 from fastapi import FastAPI, Query
 
 from app.logger import logger
-from app.service import RateService
+from app.service import RateService, DataPresentation
 
 app = FastAPI()
 
@@ -26,5 +26,6 @@ def summary(start_date: date = Query(), end_date: date = Query(), breakdown: Lit
     logger.info(f"Requested rate data for date range {start_date = }, {end_date = }.")
     rates = RateService(start_date, end_date, breakdown)
     data = rates.collect_formated_rates()
+    DataPresentation().print_rates(data)
 
     return {"data": data}
