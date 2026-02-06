@@ -11,7 +11,7 @@ class CallRateLimit:
 
     def __init__(self, call_count, period):
         self.call_count = call_count
-        self.period = period  #seconds
+        self.period = period  # seconds
         self.num_calls = 0
         self.last_reset = time.time()
 
@@ -20,6 +20,7 @@ class CallRateLimit:
         Extend the behavior of the decorated function, forwarding function
         invocations previously called no sooner than a specified period of time.
         """
+
         @wraps(func)
         def wrapper(*args, **kwargs):
             period_remaining = self.__period_remaining()

@@ -5,12 +5,12 @@ from pathlib import Path
 from typing import Optional
 from urllib.parse import urljoin
 
-from fastapi import HTTPException
-
 import requests
+from fastapi import HTTPException
 from requests.exceptions import RequestException
 
 from app.constants import BaseConstants as constants
+from app.logger import logger
 from app.utils import CallRateLimit
 from configs.settings import settings
 from app.logger import logger
@@ -18,7 +18,7 @@ from app.logger import logger
 
 class FrankFurterInterface:
     """
-
+    Interface for FrankFurter API calls management.
     """
 
     def __init__(self, start_date: date, end_date: date):
@@ -28,7 +28,7 @@ class FrankFurterInterface:
     @CallRateLimit(constants.LIMIT_CALL_COUNT, constants.LIMIT_RESET_PERIOD)
     def get_date_rates(self):
         """
-
+        Retrieve rates info for provided date range from FrankFurter.
         """
         base_url = settings.frankfurter_base_url
         frankfurter_url = urljoin(base_url, f"{self.start_date}..{self.end_date}")
@@ -57,10 +57,9 @@ class RateService:
 
     def collect_formated_rates(self) -> dict:
         """
-
+        Formats already retrieved rates data.
         """
-
-        rate_data =self.get_rates()
+        rate_data = self.get_rates()
 
         if not rate_data:
             raise HTTPException(detail="data not found", status_code=404)
@@ -76,9 +75,10 @@ class RateService:
 
         return formated_rates
 
-    def get_rates(self):
+    def get_rates(self) -> dict:
         """
-
+        Collects rates data from FrankFurter.
+        Fallback to local stored data in case if FrankFurter is not available.
         """
         frankfurter = FrankFurterInterface(self.start_date, self.end_date)
         rates = frankfurter.get_date_rates()
@@ -90,7 +90,8 @@ class RateService:
 
     def get_local_date_rates(self) -> list[dict]:
         """
-
+        Loads local stored rates info.
+        Filters by provided date range
         """
         file_path = os.path.join(Path(__file__).resolve().parent.parent, Path(settings.static_rates_file))
 
@@ -98,13 +99,13 @@ class RateService:
             data = json.load(f)
 
         filtered_data = {k: v for k, v in data.items() if
-                        self.start_date <= datetime.strptime(k, "%Y-%m-%d").date() <= self.end_date}
+                         self.start_date <= datetime.strptime(k, "%Y-%m-%d").date() <= self.end_date}
         return filtered_data
 
     @staticmethod
     def get_pct_change(current_value: float, prev_value: float) -> Optional[float]:
         """
-
+        Calculate rate changes percentage.
         """
         try:
             return (current_value - prev_value) / prev_value * 100
@@ -114,7 +115,7 @@ class RateService:
 
     def collect_daily_rates(self, sorted_rates: list) -> list[dict]:
         """
-
+        if `breakdown=day`, collects daily rate info.
         """
         prev_value = None
         daily_rates = []
@@ -132,7 +133,7 @@ class RateService:
 
     def collect_total_data(self, sorted_rates: list) -> dict:
         """
-
+        Collects total rate info.
         """
         first_date, first_value = sorted_rates[0]
         last_date, last_value = sorted_rates[-1]
