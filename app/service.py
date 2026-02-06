@@ -10,7 +10,8 @@ from fastapi import HTTPException
 import requests
 from requests.exceptions import RequestException
 
-from app.constants import BaseConstants
+from app.constants import BaseConstants as constants
+from app.utils import CallRateLimit
 from configs.settings import settings
 
 
@@ -23,6 +24,7 @@ class FrankFurterInterface:
         self.start_date = start_date
         self.end_date = end_date
 
+    @CallRateLimit(constants.LIMIT_CALL_COUNT, constants.LIMIT_RESET_PERIOD)
     def get_date_rates(self):
         """
 
@@ -31,7 +33,7 @@ class FrankFurterInterface:
         frankfurter_url = urljoin(base_url, f"{self.start_date}..{self.end_date}")
 
         try:
-            response = requests.get(frankfurter_url, params=BaseConstants.BASE_CURRENCIES)
+            response = requests.get(frankfurter_url, params=constants.BASE_CURRENCIES)
             response.raise_for_status()
             data = response.json().get("rates")
 
